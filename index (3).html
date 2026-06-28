@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100 മലയാളം കുസൃതി ക്വിസ് - NESVIN SAJU</title>
+    <style>
+        :root { 
+            --bg-dark: #0d0e15;
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f3ff;
+            --neon-green: #39ff14;
+            --panel-bg: #141625; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: var(--bg-dark); 
+            color: #ffffff; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 90vh; 
+            overflow-x: hidden;
+        }
+
+        /* QUIZ BOX ONLY BLINK ANIMATIONS */
+        .flash-correct {
+            animation: boxCorrectBlink 0.4s ease-in-out;
+        }
+
+        .flash-wrong {
+            animation: boxWrongBlink 0.4s ease-in-out;
+        }
+
+        @keyframes boxCorrectBlink {
+            0% { background-color: var(--panel-bg); border-color: var(--neon-cyan); }
+            50% { background-color: #004d1a; border-color: var(--neon-green); box-shadow: 0 0 35px var(--neon-green); } 
+            100% { background-color: var(--panel-bg); border-color: var(--neon-cyan); }
+        }
+
+        @keyframes boxWrongBlink {
+            0% { background-color: var(--panel-bg); border-color: var(--neon-cyan); }
+            50% { background-color: #4d0026; border-color: var(--neon-pink); box-shadow: 0 0 35px var(--neon-pink); } 
+            100% { background-color: var(--panel-bg); border-color: var(--neon-cyan); }
+        }
+
+        .quiz-box { 
+            width: 100%; 
+            max-width: 550px; 
+            background: var(--panel-bg); 
+            padding: 30px; 
+            border-radius: 20px; 
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+            text-align: center;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 10px;
+        }
+
+        .game-area {
+            display: none; 
+            text-align: left;
+        }
+        
+        .dev-title { 
+            text-align: center; 
+            font-size: 0.85rem; 
+            font-weight: bold; 
+            color: var(--neon-cyan); 
+            letter-spacing: 3px; 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.6); 
+            user-select: none;
+        }
+        h1 { text-align: center; margin: 0 0 25px 0; font-size: 2.2rem; color: #fff; text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink); }
+        
+        .btn-neon-start {
+            background: transparent;
+            color: #fff;
+            border: 3px solid var(--neon-green);
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.4), inset 0 0 10px rgba(57, 255, 20, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-neon-start:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 35px var(--neon-green), 0 0 10px var(--neon-green);
+            transform: scale(1.05);
+        }
+
+        .status-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: rgba(255,255,255,0.05); padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .question { font-size: 1.25rem; font-weight: 600; line-height: 1.6; margin-bottom: 25px; min-height: 60px; color: #fff; }
+        .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        
+        .opt-label { display: flex; align-items: center; padding: 14px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; cursor: pointer; font-size: 1.05rem; transition: all 0.2s; }
+        .opt-label:hover { background: rgba(255,255,255,0.08); border-color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); }
+        .opt-label input { margin-right: 12px; transform: scale(1.2); accent-color: var(--neon-pink); }
+        
+        .correct { background: rgba(57, 255, 20, 0.15) !important; border-color: var(--neon-green) !important; color: #fff; font-weight: bold; box-shadow: 0 0 15px rgba(57, 255, 20, 0.4); }
+        .wrong { background: rgba(255, 0, 127, 0.1) !important; border-color: var(--neon-pink) !important; color: #fff; box-shadow: 0 0 15px rgba(255, 0, 127, 0.3); }
+
+        .feedback { min-height: 35px; text-align: center; font-size: 1.1rem; font-weight: bold; margin-bottom: 20px; line-height: 1.4; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; color: white; text-transform: uppercase; }
+        .btn-restart { background: #343a40; border: 1px solid #495057; }
+        .btn-restart:hover { background: #495057; }
+        .btn-submit { background: transparent; border: 2px solid var(--neon-cyan); box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); }
+        .btn-submit:hover:not(:disabled) { background: var(--neon-cyan); color: #000; box-shadow: 0 0 20px var(--neon-cyan); }
+        .btn-next { background: transparent; border: 2px solid var(--neon-pink); box-shadow: 0 0 10px rgba(255, 0, 127, 0.2); }
+        .btn-next:hover:not(:disabled) { background: var(--neon-pink); color: #fff; box-shadow: 0 0 20px var(--neon-pink); }
+        
+        .btn:disabled { background: #1a1c24 !important; border-color: #2d3142 !important; color: #4e5573 !important; cursor: not-allowed; box-shadow: none !important; }
+
+        .victory-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 10px;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .win-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green), 0 0 40px var(--neon-green);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .win-dev {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.98); }
+            100% { transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sound Effects Only (No BG Music) -->
+    <audio id="sfx-correct" src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Correct_answer_ding_sound_effect.wav"></audio>
+    <audio id="sfx-wrong" src="https://upload.wikimedia.org/wikipedia/commons/1/15/Wrong_answer_buzzer_sound_effect.wav"></audio>
+    <audio id="sfx-win" src="https://upload.wikimedia.org/wikipedia/commons/d/db/Level_complete_sound_effect.wav"></audio>
+
+    <div class="quiz-box" id="main-quiz-box">
+        <div class="dev-title">Game Developer: NESVIN SAJU</div>
+        <h1 id="main-title">🧠 കുസൃതി ക്വിസ്</h1>
+        
+        <!-- Welcome Screen -->
+        <div id="start-panel" class="start-screen">
+            <p style="color: #a4b0be; font-size: 1.1rem; line-height: 1.5; margin: 0 0 20px 0;">
+                100 അൾട്ടിമേറ്റ് കുസൃതി ചോദ്യങ്ങൾ!<br>ശരിയായ ഉത്തരങ്ങൾ മാത്രം കണ്ടെത്തി മുന്നേറുക.
+            </p>
+            <button class="btn-neon-start" onclick="startGame()">START GAME</button>
+        </div>
+
+        <!-- Active Game Area -->
+        <div id="game-panel" class="game-area">
+            <div class="status-container">
+                <div id="progress" style="color: var(--neon-cyan);">ചോദ്യം: 1 / 100</div>
+                <div id="chances-left" style="color: var(--neon-pink);">❤️ അവസരങ്ങൾ: 3</div>
+            </div>
+
+            <div class="question" id="question">ചോദ്യം ലോഡ് ചെയ്യുന്നു...</div>
+            <div class="options" id="options-box"></div>
+            <div class="feedback" id="feedback"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-restart" onclick="restartQuiz()">🔄 Reset</button>
+                <button class="btn btn-submit" id="submit-btn" onclick="checkAnswer()">✔️ Submit</button>
+                <button class="btn btn-next" id="next-btn" onclick="goNext()" disabled>Next ➡️</button>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="victory-panel" class="victory-screen">
+            <div class="win-title">YOU WON THE GAME!</div>
+            <p style="color: #ffffff; font-size: 1.2rem; margin: 10px 0;">ക്വിസ് വിജയകരമായി പൂർത്തിയാക്കിയിരിക്കുന്നു 🏆</p>
+            <div class="win-dev">NESVIN SAJU</div>
+            <button class="btn-neon-start" style="margin-top: 40px; border-color: var(--neon-cyan); box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);" onclick="restartQuiz()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const db = [
+            { q: "വെള്ളത്തിൽ ജനിക്കും, വെള്ളത്തിൽ വളരും, വെള്ളത്തിൽ ഇട്ടാൽ ചത്തുപോകും. ഞാൻ ആരാണ്?", o: ["മീൻ", "ഉപ്പ്", "തവള", "പായൽ"], c: 1 },
+            { q: "എത്ര കഴുകിയാലും വെളുക്കാത്ത സാധനം ഏതാണ്?", o: ["കരിമ്പ് / കരി", "വെള്ളം", "കണ്ണാടി", "പാലം"], c: 0 },
+            { q: "ഓട്ടമില്ല, നടത്തമില്ല, എപ്പോഴും ഒരേ ഇരിപ്പാണ്. എങ്കിലും ലോകം ചുറ്റും?", o: ["ഭൂമി", "കാറ്റ്", "തപാൽ മുദ്ര", "സൂര്യൻ"], c: 2 },
+            { q: "ജീവനുള്ള ഭടന്മാർ കാവൽ നിൽക്കുന്ന ജീവനില്ലാത്ത രാജാവ്?", o: ["പല്ലും നാക്കും", "കണ്ണും പുരികവും", "കോട്ട", "തലച്ചോറ്"], c: 0 },
+            { q: "ആകാശത്തുനിന്ന് വീഴുന്ന പൊട്ടാത്ത മുട്ട?", o: ["മഴത്തുള്ളി", "ഇടിമിന്നൽ", "ആലിപ്പഴം", "ഉൽക്ക"], c: 2 },
+            { q: "കാലില്ലെങ്കിലും ഓടും, കണ്ണില്ലെങ്കിലും കരയും?", o: ["കാറ്റ്", "മേഘം", "പുഴ", "കണ്ണീർ"], c: 1 },
+            { q: "അമ്മ കിടക്കും മകൾ നടക്കും, ആരാണവർ?", o: ["അമ്മിക്കല്ലും അരച്ചുകല്ലും", "പൂട്ടും താക്കോലും", "വണ്ടിയും ചക്രവും", "കണ്ണും കണ്ണടയും"], c: 0 },
+            { q: "വാലുണ്ട് പക്ഷെ പക്ഷിയല്ല, പറക്കും പക്ഷെ വിമാനമല്ല?", o: ["വവ്വാൽ", "തുമ്പി", "പട്ടം", "അണ്ണാൻ"], c: 2 },
+            { q: "നനയുന്തോറും വലിപ്പം കൂടുന്ന സാധനം?", o: ["തുണി", "കുഴി", "സ്പോഞ്ച്", "കുട"], c: 1 },
+            { q: "കടിച്ചാൽ പൊട്ടാത്ത മിട്ടായി ഏതാണ്?", o: ["ബൊംബെ മിട്ടായി", "അടിമിട്ടായി", "കടലമിട്ടായി", "ചോക്ലേറ്റ്"], c: 1 },
+            { q: "തലകുത്തി നിന്നാൽ വില കൂടുന്ന മലയാളം അക്ഷരം?", o: ["ക", "മ", "ഡ", "ര"], c: 2 },
+            { q: "കണ്ണുണ്ടെങ്കിലും കാഴ്ചയില്ലാത്തത് ആർക്കാണ്?", o: ["തേങ്ങ / ഉരുളക്കിഴങ്ങ്", "ചൂൽ", "കടലാസ്", "പെൻസിൽ"], c: 0 },
+            { q: "നാല് കാലുണ്ടെങ്കിലും നടക്കാൻ കഴിയാത്തത് ഏതിനാണ്?", o: ["മേശ / കസേര", "കട്ടിൽ", "ആന", "വണ്ടി"], c: 0 },
+            { q: "ഒരു വീട്ടിൽ 12 മുറികൾ, ഓരോ മുറിയിലും 30 ആളുകൾ, രണ്ട് കാവൽക്കാർ?", o: ["വർഷം", "കലണ്ടർ", "ക്ലോക്ക്", "കെട്ടിടം"], c: 2 },
+            { q: "എല്ലും തോലുമേയുള്ളൂ എങ്കിലും നല്ല കാവൽക്കാരനാണ്?", o: ["വേലി", "പൂട്ട്", "നായ", "വാതിൽ"], c: 1 },
+            { q: "അകത്തു പോകുമ്പോൾ കട്ടിയുള്ളത്, പുറത്തു വരുമ്പോൾ ദ്രാവകം?", o: ["ഐസ്ക്രീം", "ചൂയിംഗം", "മിട്ടായി", "പঞ্চസാര"], c: 1 },
+            { q: "ഒരു കിണറ്റിൽ 10 തവളകൾ ഉണ്ടായിരുന്നു, അതിൽ 3 എണ്ണം ചത്തുപോയി. ഇനി കിണറ്റിൽ എത്ര തവളയുണ്ട്?", o: ["7", "10", "3", "0"], c: 1 },
+            { q: "തൊട്ടാൽ പൊള്ളും പക്ഷെ തീയില്ല?", o: ["കൊടുവേലി", "ചൊറിയണം", "കാന്താരി", "തേൾ"], c: 1 },
+            { q: "കണ്ണാടിയിൽ നോക്കാത്ത സുന്ദരി?", o: ["പൂവ്", "വാല്ക്കണ്ണാടി", "ക്ലോക്ക്", "നിലവിളക്ക്"], c: 3 },
+            { q: "കൈയുണ്ട് കാലുണ്ട് പക്ഷെ ശരീരമില്ല?", o: ["കുപ്പായം / ഷർട്ട്", "കസേര", "മേശ", "ചിത്രം"], c: 0 },
+            { q: "വെള്ളം കുടിക്കുന്തോറും ചത്തുപോകുന്ന സാധനം?", o: ["മനുഷ്യൻ", "തീ", "മീൻ", "ചെടി"], c: 1 },
+            { q: "ഉടലില്ലാത്ത ഒരു ജീവിക്ക് വലിയൊരു വാല്?", o: ["പല്ലി", "പാമ്പ്", "പട്ടം", "തവളപ്പിടുത്തം"], c: 2 },
+            { q: "രാത്രിയിൽ വരും പകൽ ഒളിക്കും?", o: ["നക്ഷത്രങ്ങൾ", "കള്ളൻ", "ചന്ദ്രൻ", "മഞ്ഞ്"], c: 0 },
+            { q: "വെള്ളം നിറഞ്ഞ പാത്രത്തിൽ ഇട്ടാലും നനയാത്ത സാധനം?", o: ["പ്ലാസ്റ്റിക്", "നിഴൽ", "എണ്ണ", "സ്വർണ്ണം"], c: 1 },
+            { q: "ചത്ത മാടുകളുടെ തോലുകൊണ്ട് ഉണ്ടാക്കിയ അടിക്കുന്ന സാധനം?", o: ["ചെണ്ട", "ബെൽറ്റ്", "ചമ്മട്ടി", "പായ"], c: 0 },
+            { q: "കരിമ്പാറപ്പുറത്ത് വെളുത്ത വിത്ത് വിതറുന്നു?", o: ["കടലാസും മഷിയും", "ബ്ലായ്ക്ക് ബോർഡും ചോക്കും", "ആകാശം നക്ഷത്രം", "പঞ্চസാര"], c: 1 },
+            { q: "എപ്പോഴും നിങ്ങളുടെ മുന്നിൽ ഉണ്ടാകും, പക്ഷെ കാണാൻ കഴിയില്ല?", o: ["ഭാവി", "നിഴൽ", "കാറ്റ്", "ആത്മാവ്"], c: 0 },
+            { q: "പച്ചത്തുണി ഉടുത്ത് ചോറുണ്ണുന്ന സുന്ദരി?", o: ["തത്ത", "മയിൽ", "ചക്ക", "കാന്താരി മുളക്"], c: 3 },
+            { q: "വെട്ടാൻ പറ്റും പക്ഷെ കൂട്ടാൻ പറ്റില്ല?", o: ["മരം", "കുഴി", "മുടി", "വഴി"], c: 2 },
+            { q: "താക്കോലില്ലാതെ തുറക്കാൻ കഴിയുന്ന പൂട്ട് ഏതാണ്?", o: ["ഡിജിറ്റൽ പൂട്ട്", "ഉള്ളംപൂട്ട്", "ചീരപ്പൂട്ട്", "ഒരു പൂട്ടുമില്ല"], c: 1 },
+            { q: "പച്ച വീടിനുള്ളിൽ ചുവപ്പ് മുറി, ചുവപ്പ് മുറിയിൽ കറുത്ത കുട്ടികൾ?", o: ["തണ്ണിമത്തൻ (വത്തക്ക)", "പപ്പായ", "ആപ്പിൾ", "ചക്ക"], c: 0 },
+            { q: "ആയിരം കണ്ണുകളുള്ള ഒരു സുന്ദരൻ പക്ഷി?", o: ["കോകിലം", "മയിൽ", "കോഴി", "പ്രാവ്"], c: 1 },
+            { q: "ചൂടാക്കുന്തോറും കട്ടിയാകുന്ന സാധനം ഏതാണ്?", o: ["മെഴുക്", "ഐസ്", "മുട്ട", "വെണ്ണ"], c: 2 },
+            { q: "ഉപ്പിലിട്ടാൽ കേടാകാത്ത ഫലം ഏതാണ്?", o: ["മാങ്ങ", "നെല്ലിക്ക", "ചക്കപ്പഴം", "ആപ്പിൾ"], c: 2 },
+            { q: "പിടിച്ചാൽ കിട്ടില്ല പക്ഷെ കടിക്കാൻ പറ്റും?", o: ["കാറ്റ്", "വെള്ളം", "തീരത്തെ മണൽ", "തീ"], c: 3 },
+            { q: "തീയുമില്ല പുകയുമില്ല എങ്കിലും കത്തും?", o: ["കാന്താരി", "വിളക്ക്", "കണ്ണാടി", "പകൽ വെളിച്ചം"], c: 0 },
+            { q: "ഇലയുണ്ട് മരമല്ല, പുറം തോടുണ്ട് ആമയല്ല?", o: ["പുസ്തകം", "കരിമ്പ്", "ഉള്ളി", "തേങ്ങ"], c: 0 },
+            { q: "കൈപ്പത്തി ഇല്ലാത്ത കൈ ഏതാണ്?", o: ["രേഖയില്ലാത്ത കൈ", "പോലീസ് കൈ", "വഴികാട്ടി (Signpost)", "യന്ത്രക്കൈ"], c: 2 },
+            { q: "വലിപ്പം കൂടുംതോറും ഭാരം കുറയുന്ന സാധനം?", o: ["പഞ്ഞി", "ബലൂൺ", "കുഴി", "പുക"], c: 1 },
+            { q: "ആരും തൊടാൻ ഇഷ്ടപ്പെടാത്ത വള്ളി ഏതാണ്?", o: ["മുല്ലവള്ളി", "ചൊറിയണം വള്ളി", "പൊട്ടൻ വള്ളി", "ഒരു പൂട്ടാൻ വള്ളി"], c: 1 },
+            { q: "ആണുങ്ങൾ മാത്രം ഉപയോഗിക്കുന്ന വണ്ടി ഏതാണ്?", o: ["സൈക്കിൾ", "ബുള്ളറ്റ്", "മീശവണ്ടി", "ലോറി"], c: 2 },
+            { q: "പല്ലില്ലെങ്കിലും കടിയ്ക്കുന്ന സാധനം?", o: ["ഉറുമ്പ്", "പാമ്പ്", "ചെരുപ്പ്", "തവള"], c: 2 },
+            { q: "അടി കറുപ്പ്, നടുവ് ചുവപ്പ്, തല വെളുപ്പ്?", o: ["തീപ്പെട്ടിക്കൊള്ളി", "അടുപ്പും തീയും", "പുകയില", "വിളക്ക്"], c: 1 },
+            { q: "ആയിരം പേർ ചേർന്നാലും പൊക്കാൻ പറ്റാത്ത പായ?", o: ["കടൽപ്പായ", "പായൽ", "ആകാശപ്പായ", "നിലത്തുവിരിച്ച പായ"], c: 1 },
+            { q: "കൂട്ടിൽ ഇട്ടാൽ കൂടും, പുറത്തിട്ടാൽ കുറയും?", o: ["തത്ത", "നായ", "പണം", "വെള്ളം"], c: 2 },
+            { q: "ആകാശത്തുനിന്നും പറന്നു വീഴുന്ന ചുവന്ന പക്ഷി?", o: ["പഴുത്ത ഇല", "മിന്നൽ", "ഉൽക്ക", "തീപ്പൊരി"], c: 0 },
+            { q: "ഒരു വശത്ത് കണ്ണ് മാത്രമുള്ള സൂചി ഏതാണ്?", o: ["തയ്യൽ സൂചി", "തുമ്പിക്കൈ", "ആണി", "മുള്ളരങ്ങ്"], c: 0 },
+            { q: "കല്ലില്ലാത്ത കുന്നും മരമില്ലാത്ത കാടും ഉള്ളത് എവിടെ?", o: ["മരുഭൂമി", "ഭൂപടം (മാപ്പ്)", "സ്വപ്നം", "കടൽത്തീരം"], c: 1 },
+            { q: "കുളിച്ചാലും നനയാത്ത ഒരു സുന്ദരൻ?", o: ["നിഴൽ", "എണ്ണമയമുള്ള শরীর", "മീൻ", "واഴയില"], c: 0 },
+            { q: "വായ കൊട്ടിയടച്ചാൽ മാത്രം സംസാരിക്കുന്ന സാധനം?", o: ["RADIO", "മനുഷ്യൻ", "കത്ത് (ലറ്റർ)", "മൊബൈൽ"], c: 2 },
+            { q: "ആരു വാങ്ങിയാലും അവർ ഉപയോഗിക്കാത്ത സാധനം?", o: ["ചെരുപ്പ്", "ശവപ്പെട്ടി", "മരുന്ന്", "കണ്ണട"], c: 1 },
+            { q: "വെട്ടേറ്റാലും മുറിവേൽക്കാത്തത് ആർക്കാണ്?", o: ["മരം", "വെള്ളം", "കാറ്റ്", "പാറ"], c: 1 },
+            { q: "ഉടലില്ലാതലയുന്നൊരു കാവൽക്കാരൻ?", o: ["നിഴൽ", "പൂട്ട്", "കാറ്റ്", "ഭൂതം"], c: 1 },
+            { q: "തിന്നാൻ വാങ്ങും പക്ഷെ തിന്നില്ല?", o: ["തവി / പ്ലേറ്റ്", "പച്ചക്കറി", "മുട്ട", "പഴം"], c: 0 },
+            { q: "മഴ പെയ്താൽ നിവരുന്ന കുട?", o: ["കാളക്കുട", "കൂൺ (കാളൻകൂൺ)", "മരത്തണൽ", "തുണികുട"], c: 1 },
+            { q: "ഒരു ഇലയിൽ ഒതുങ്ങാത്തത് എന്താണ്?", o: ["ആന", "ലോകം", "ആകാശം", "വലിയ മരം"], c: 1 },
+            { q: "എല്ലാവർക്കും ഉണ്ട് പക്ഷെ ആർക്കും മാറ്റാൻ കഴിയില്ല?", o: ["പേര്", "നിഴൽ", "വയസ്സ്", "തലവിധി"], c: 2 },
+            { q: "കണ്ണീരൊഴുക്കി ജീവിക്കുന്ന വെളുത്ത സുന്ദരി?", o: ["മെഴുകുതിരി", "മഞ്ഞ്", "ഐസ്", "വെള്ളച്ചാട്ടം"], c: 0 },
+            { q: "ആരും കാണാത്ത എന്നാൽ എല്ലാവരും കേൾക്കുന്ന ശബ്ദം?", o: ["ഇടിമിന്നൽ", "ഹൃദയമിടിപ്പ്", "മനസ്സാക്ഷി", "സ്വപ്നം"], c: 1 },
+            { q: "അടിയിൽ നല്ല മധുരം മുകളിൽ നല്ല കയ്പ്പ്?", o: ["പঞ্চസാര", "കരിമ്പ്", "ജീവിതം", "മാങ്ങ"], c: 1 },
+            { q: "ഒരു കൊമ്പിൽ രണ്ടു പൂവ്, ഒന്നുണങ്ങിയാൽ മറ്റേതുമുണങ്ങും?", o: ["കണ്ണുകൾ", "ചെവികൾ", "കൈകൾ", "ചുണ്ടുകൾ"], c: 0 },
+            { q: "വെളുത്ത വയലിൽ കറുത്ത കുരു വിതറുന്നു?", o: ["എള്ള്", "കടലാസും എഴുത്തും", "ആകാശവും മേഘവും", "മുളക്"], c: 1 },
+            { q: "പകൽ മുഴുവൻ തൂങ്ങിക്കിടക്കും രാത്രിയിൽ പറന്നു നടക്കും?", o: ["വവ്വാൽ", "തുമ്പി", "കാക്ക", "മൂങ്ങ"], c: 0 },
+            { q: "തൊട്ടാൽ വിടരും കൈവിട്ടാൽ കൂമ്പും?", o: ["തൊട്ടാവാടി", "കുട", "താമര", "കണ്ണുകൾ"], c: 1 },
+            { q: "കണ്ടാൽ ചെറുത് പക്ഷെ തിന്നാൻ കൊള്ളില്ല?", o: ["ചക്കപ്പഴം", "ആനമുട്ട", "വിഷപ്പഴം", "കണ്ണാടിയിലെ പഴം"], c: 1 },
+            { q: "ഉണ്ടെങ്കിൽ കാണില്ല, ഇല്ലെങ്കിൽ കാണാം?", o: ["നിഴൽ", "ഇരുട്ട്", "വെളിച്ചം", "കണ്ണ്"], c: 1 },
+            { q: "ആകാശത്തുനിന്നും വീഴുന്ന വെള്ളി നൂലുകൾ?", o: ["മിന്നൽ", "മഴത്തുള്ളികൾ", "ആലിപ്പഴം", "മഞ്ഞ്"], c: 1 },
+            { q: "കാലില്ലാതെ ഓടും കൈയില്ലാതെ അടിക്കും?", o: ["പാമ്പ്", "കാറ്റ്", "പുഴ", "കടൽ"], c: 1 },
+            { q: "ഒരു മുട്ട പൊട്ടിയാൽ ഒട്ടിക്കാൻ പറ്റുമോ?", o: ["പറ്റും", "പറ്റില്ല", "ഗ്ലൂ വേണം", "ചിലപ്പോൾ"], c: 1 },
+            { q: "കല്ലിന്മേൽ കല്ല് വെച്ച് കാടുണ്ടാക്കി?", o: ["ചിതൽപ്പുറ്റ്", "കല്ലുമതിൽ", "പാറമട", "വീട്"], c: 0 },
+            { q: "വായ അടച്ചാൽ മാത്രം കാണാൻ പറ്റുന്ന സാധനം?", o: ["സ്വപ്നം", "ഉമിനീര്", "പല്ല്", "നാക്ക്"], c: 0 },
+            { q: "ഇരിക്കാൻ പറയുമ്പോൾ നിൽക്കും നിൽക്കാൻ പറയുമ്പോൾ ഇരിക്കും?", o: ["തവള", "ബെഞ്ച്", "നായ", "തുണി ഉണക്കാനിടുന്നത്"], c: 1 },
+            { q: "куത്താൻ വരും പക്ഷെ കൊമ്പില്ല?", o: ["പോത്ത്", "കൊതുക് / സൂചി", "തേൾ", "പാമ്പ്"], c: 1 },
+            { q: "തൊട്ടാൽ പൊട്ടുന്ന മിട്ടായി?", o: ["പഞ്ഞിമിട്ടായി", "വെള്ളപ്പൊട്ടാസ്", "കൽക്കണ്ടം", "ചോക്ലേറ്റ്"], c: 0 },
+            { q: "അടിയിൽ തോലും മുകളിൽ എല്ലും ഉള്ള ജീവി?", o: ["ആമ", "ഞണ്ട്", "കക്ക", "മുത്തുച്ചിപ്പി"], c: 0 },
+            { q: "തിളച്ച വെള്ളത്തിൽ ഇട്ടാൽ കട്ടിയാകുന്ന ജീവി?", o: ["മീൻ", "മുട്ട", "ഞണ്ട്", "ഇറച്ചി"], c: 1 },
+            { q: "ആരും കയറാത്ത പന്തൽ ഏതാണ്?", o: ["കല്യാണപ്പന്തൽ", "ആകാശപ്പന്തൽ", "മരപ്പന്തൽ", "കൂൺപന്തൽ"], c: 1 },
+            { q: "ഒരു ചാൺ മരത്തിന് വയറു നിറയെ കണ്ണ്?", o: ["പീരങ്കി", "അമ്മിണി", "ചൂൽ", "തേങ്ങ"], c: 2 },
+            { q: "തലയില്ലാത്ത രാജാവിന് വാലിൽ കിരീടം?", o: ["തപാൽ മുദ്ര", "നാണയം", "ഈച്ച", "പാമ്പ്"], c: 1 },
+            { q: "തുളച്ചുകയറും പക്ഷെ വേദന അറിയിക്കില്ല?", o: ["സൂചി", "നോട്ടം", "തുരപ്പൻ", "ചെവി തുളയ്ക്കുന്നത്"], c: 1 },
+            { q: "തൊട്ടാൽ കടിയ്ക്കുന്ന തുണി ഏതാണ്?", o: ["കമ്പിളി", "ചൊറിയണം", "പരുത്തി", "ചാക്ക്"], c: 1 },
+            { q: "ഒരു കിണറ്റിൽ ഒരു പാത്രം വെള്ളം മാത്രം?", o: ["ഇളനീർ (കരിക്ക്)", "തേൻ", "കണ്ണീർ", "കിണർ"], c: 0 },
+            { q: "വായിലൂടെ തിന്ന് പുറകിലൂടെ കളയുന്ന സാധനം?", o: ["യന്ത്രം", "കരിമ്പ് ചതയ്ക്കുന്ന യന്ത്രം", "ആട്", "മിക്സി"], c: 1 },
+            { q: "എല്ലാവരും കുടിക്കും പക്ഷെ ആരും തിന്നില്ല?", o: ["കഞ്ഞി", "വെള്ളം", "പാല്", "ചായ"], c: 1 },
+            { q: "കുളിച്ചാൽ വലിപ്പം കുറയുന്ന സാധനം?", o: ["സോപ്പ്", "ഐസ്", "മെഴുക്", "പഞ്ഞി"], c: 0 },
+            { q: "തലയിൽ ഭാരമുള്ള വെളുത്ത സുന്ദരൻ?", o: ["കൂൺ", "തേങ്ങ", "തൊപ്പി വെച്ചയാൾ", "നിലവിളക്ക്"], c: 0 },
+            { q: "കണ്ടാൽ ചെറുത് പക്ഷെ കാടു മുഴുവൻ കത്തിക്കും?", o: ["തീപ്പെട്ടിക്കൊള്ളി", "മിന്നൽ", "സൂര്യൻ", "വിളക്ക്"], c: 0 },
+            { q: "ഓടിയാലും ഒപ്പമെത്താത്ത വണ്ടി?", o: ["തീവണ്ടി", "മേഘവണ്ടി", "ആകാശവണ്ടി", "കൺപീലി (സ്വപ്നം)"], c: 3 },
+            { q: "വായ മൂടിക്കെട്ടിയാൽ മാത്രം നിൽക്കുന്ന സാധനം?", o: ["ചാക്ക്", "റേഡിയോ", "മനുഷ്യൻ", "ബലൂൺ"], c: 0 },
+            { q: "പൂട്ടാൻ പറ്റും പക്ഷെ തുറക്കാൻ പറ്റാത്ത പൂട്ട്?", o: ["ഡിജിറ്റൽ പൂട്ട്", "ചീരപ്പൂട്ട്", "ഇരുമ്പ് പൂട്ട്", "ഒരു പൂട്ടുമില്ല"], c: 1 },
+            { q: "ആരും വിതയ്ക്കാതെ മുളയ്ക്കുന്ന വിത്ത്?", o: ["തലമുടി", "പായൽ", "കാട്ടുചെടി", "കൂൺ"], c: 0 },
+            { q: "നാല് കാലുണ്ടെങ്കിലും ഒരു ചുവടുപോലും വെയ്ക്കാത്തത്?", o: ["ആന", "കസേര", "മേശ", "കട്ടിൽ"], c: 1 },
+            { q: "ആണുങ്ങൾക്ക് നീളമുള്ളതും പെണ്ണുങ്ങൾക്ക് ഇല്ലാത്തതും?", o: ["മുടി", "താടി / മീശ", "ബുദ്ധി", "വസ്ത്രം"], c: 1 },
+            { q: "തുളച്ചുകയറും പക്ഷെ മുറിവുണ്ടാക്കില്ല?", o: ["ശബ്ദം / വെളിച്ചം", "സൂചി", "കാറ്റ്", "നോട്ടം"], c: 0 },
+            { q: "ഒരു അമ്മയ്ക്ക് ആയിരം മക്കൾ?", o: ["ഈച്ച", "ചക്കപ്പഴം (ചുളകൾ)", "കടലാസ്", "കോഴി"], c: 1 },
+            { q: "എത്ര നടന്നാലും തീരാത്ത വഴി ഏതാണ്?", o: ["ആകാശവഴി", "റെയിൽവേ ട്രാക്ക്", "സ്വപ്നവഴി", "സമുദ്രവഴി"], c: 0 },
+            { q: "കാലില്ലാതെ ഓടും കയറില്ലാതെ കെട്ടും?", o: ["പാമ്പ്", "വെള്ളം", "കാറ്റ്", "മനസ്സ്"], c: 3 },
+            { q: "കടിച്ചാൽ പൊട്ടാത്ത കഷണം ഏതാണ്?", o: ["പാറക്കല്ല്", "ഇരുമ്പ്", "നിഴൽ", "അടിമിട്ടായി"], c: 2 },
+            { q: "പകൽ മുഴുവൻ കാവൽ നിൽക്കും രാത്രിയിൽ ഉറങ്ങും?", o: ["നായ", "ചെരുപ്പ്", "വാതിൽ", "ഗേറ്റ്"], c: 1 },
+            { q: "ആരും കാണാത്ത എന്നാൽ ലോകം മുഴുവൻ നശിപ്പിക്കുന്ന സാധനം?", o: ["കാറ്റ്", "തീ", "കോപം (ദേഷ്യം)", "രോഗം"], c: 2 }
+        ];
+
+        let current = 0;
+        let chances = 3;
+
+        function triggerBoxBlink(status) {
+            const boxEl = document.getElementById('main-quiz-box');
+            boxEl.classList.remove('flash-correct', 'flash-wrong');
+            void boxEl.offsetWidth; 
+
+            if (status === 'correct') {
+                boxEl.classList.add('flash-correct');
+            } else if (status === 'wrong') {
+                boxEl.classList.add('flash-wrong');
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-panel').style.display = 'none';
+            document.getElementById('game-panel').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const item = db[current];
+            chances = 3; 
+            
+            document.getElementById('question').innerText = `${current + 1}. ${item.q}`;
+            document.getElementById('progress').innerText = `ചോദ്യം: ${current + 1} / ${db.length}`;
+            document.getElementById('chances-left').innerText = `❤️ അവസരങ്ങൾ: ${chances}`;
+            document.getElementById('feedback').innerText = "";
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('next-btn').disabled = true; 
+
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+            item.o.forEach((opt, idx) => {
+                box.innerHTML += `
+                    <label class="opt-label" id="lbl-${idx}">
+                        <input type="radio" name="quiz-opt" value="${idx}">
+                        <span>${opt}</span>
+                    </label>`;
+                });
+        }
+
+        function checkAnswer() {
+            const selected = document.querySelector('input[name="quiz-opt"]:checked');
+            if (!selected) {
+                const fdb = document.getElementById('feedback');
+                fdb.innerText = "⚠️ ഒരു ഉത്തരം തിരഞ്ഞെടുക്കൂ!";
+                fdb.style.color = "var(--neon-cyan)";
+                return;
+            }
+            
+            const selIdx = parseInt(selected.value);
+            const correctIdx = db[current].c;
+            const fdb = document.getElementById('feedback');
+
+            if (selIdx === correctIdx) {
+                triggerBoxBlink('correct'); 
+
+                const sfxCorrect = document.getElementById('sfx-correct');
+                sfxCorrect.currentTime = 0;
+                sfxCorrect.volume = 0.4;
+                sfxCorrect.play().catch(e => {});
+
+                document.getElementById(`lbl-${selIdx}`).classList.add('correct');
+                fdb.innerText = "🎉 ശരിയുത്തരം! അടുത്ത ചോദ്യത്തിലേക്ക് പോകാം.";
+                fdb.style.color = "var(--neon-green)";
+                
+                document.getElementById('submit-btn').disabled = true;
+                document.getElementById('next-btn').disabled = false; 
+                document.querySelectorAll('input[name="quiz-opt"]').forEach(el => el.disabled = true);
+            } else {
+                triggerBoxBlink('wrong'); 
+
+                const sfxWrong = document.getElementById('sfx-wrong');
+                sfxWrong.currentTime = 0;
+                sfxWrong.volume = 0.4;
+                sfxWrong.play().catch(e => {});
+                
+                document.getElementById(`lbl-${selIdx}`).classList.add('wrong');
+                chances--;
+                document.getElementById('chances-left').innerText = `❤️ അവസരങ്ങൾ: ${chances}`;
+                
+                if (chances <= 0) {
+                    fdb.innerText = `❌ തെറ്റായ ഉത്തരം! ശരിയുത്തരം: "${db[current].o[correctIdx]}" ആയിരുന്നു.`;
+                    fdb.style.color = "var(--neon-pink)";
+                    document.getElementById('submit-btn').disabled = true;
+                    document.querySelectorAll('input[name="quiz-opt"]').forEach(el => el.disabled = true);
+                    
+                    setTimeout(restartQuiz, 3500);
+                } else {
+                    fdb.innerText = "❌ തെറ്റായ ഉത്തരം! വീണ്ടും ശ്രമിക്കൂ.";
+                    fdb.style.color = "var(--neon-pink)";
+                }
+            }
+        }
+
+        function goNext() {
+            if (current < db.length - 1) {
+                current++;
+                loadQuestion();
+            } else {
+                showVictoryScreen();
+            }
+        }
+
+        function showVictoryScreen() {
+            const sfxWin = document.getElementById('sfx-win');
+            sfxWin.currentTime = 0;
+            sfxWin.volume = 0.5;
+            sfxWin.play().catch(e => {});
+
+            document.getElementById('game-panel').style.display = 'none';
+            document.getElementById('main-title').style.display = 'none';
+            document.getElementById('victory-panel').style.display = 'flex';
+        }
+
+        function restartQuiz() {
+            current = 0;
+            document.getElementById('main-quiz-box').classList.remove('flash-correct', 'flash-wrong');
+            document.getElementById('victory-panel').style.display = 'none';
+            document.getElementById('game-panel').style.display = 'none';
+            document.getElementById('main-title').style.display = 'block';
+            document.getElementById('start-panel').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
